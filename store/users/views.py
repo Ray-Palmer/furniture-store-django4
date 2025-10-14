@@ -18,8 +18,9 @@ def login(request):
                 auth.login(request, user)
                 messages.success(request, f"{username}, Вы успешно вошли в аккаунт!")
 
-                if request.POST.get("next"):
-                    return HttpResponseRedirect(request.POST.get("next"))
+                redirect_page = request.POST.get("next")
+                if redirect_page and redirect_page != reverse("user:logout"):
+                    return HttpResponseRedirect(redirect_page)
 
                 return HttpResponseRedirect(reverse("main:index"))
     else:
