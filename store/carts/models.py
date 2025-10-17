@@ -32,7 +32,7 @@ class Cart(models.Model):
         verbose_name = "Cart"
         verbose_name_plural = "Carts"
 
-    objects = CartQueryset().as_manager()
+    objects = CartQueryset.as_manager()
 
     def __str__(self):
         if self.user:
