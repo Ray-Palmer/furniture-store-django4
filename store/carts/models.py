@@ -31,6 +31,7 @@ class Cart(models.Model):
         db_table = "cart"
         verbose_name = "Cart"
         verbose_name_plural = "Carts"
+        ordering = ("id",)
 
     objects = CartQueryset.as_manager()
 
@@ -38,7 +39,9 @@ class Cart(models.Model):
         if self.user:
             return f"Cart {self.user.username} | Product {self.product.name} | Quantity {self.quantity}"
 
-        return f"Anonymous cart | Product {self.product.name} | Quantity {self.quantity}"
+        return (
+            f"Anonymous cart | Product {self.product.name} | Quantity {self.quantity}"
+        )
 
     def products_price(self):
         return round(self.product.sell_price() * self.quantity, 2)

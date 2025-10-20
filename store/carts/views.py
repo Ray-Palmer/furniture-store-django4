@@ -1,5 +1,6 @@
 from django.http import JsonResponse
 from django.template.loader import render_to_string
+from django.urls import reverse
 
 from carts.models import Cart
 from goods.models import Products
@@ -58,8 +59,16 @@ def cart_change(request):
     cart.save()
 
     user_carts = get_user_carts(request)
+
+    context = {"carts": user_carts}
+
+    # if referer page is create_order add key order: True to context
+    referer = request.META.get("HTTP_REFERER")
+    if reverse("orders:create_order") in referer:
+        context["order"] = True
+
     cart_items_html = render_to_string(
-        "carts/includes/included_cart.html", {"carts": user_carts}, request=request
+        "carts/includes/included_cart.html", context, request=request
     )
 
     response_data = {
@@ -79,8 +88,16 @@ def cart_remove(request):
     cart.delete()
 
     user_carts = get_user_carts(request)
+
+    context = {"carts": user_carts}
+
+    # if referer page is create_order add key order: True to context
+    referer = request.META.get("HTTP_REFERER")
+    if reverse("orders:create_order") in referer:
+        context["order"] = True
+
     cart_items_html = render_to_string(
-        "carts/includes/included_cart.html", {"carts": user_carts}, request=request
+        "carts/includes/included_cart.html", context, request=request
     )
 
     response_data = {

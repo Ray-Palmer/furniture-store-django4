@@ -1,9 +1,11 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib import auth, messages
+from django.db.models import Prefetch
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
+from orders.models import Order, OrderItem
 from users.forms import UserLoginForm, UserRegistrationForm, ProfileForm
 from carts.models import Cart
 
@@ -23,6 +25,12 @@ def login(request):
                 messages.success(request, f"{username}, Вы успешно вошли в аккаунт!")
 
                 if session_key:
+                    # delete old authorized user carts
+                    forgotten_carts = Cart.objects.filter(user=user)
+                    if forgotten_carts.exists():
+                        forgotten_carts.delete()
+
+                    # add new authorized user carts from anonimous session
                     Cart.objects.filter(session_key=session_key).update(user=user)
 
                 redirect_page = request.POST.get("next")
@@ -76,7 +84,17 @@ def profile(request):
     else:
         form = ProfileForm(instance=request.user)
 
-    context = {"title": "Home - Кабинет", "form": form}
+    orders = (
+        Order.objects.filter(user=request.user)
+        .prefetch_related(
+            Prefetch(
+                "orderitem_set", queryset=OrderItem.objects.select_related("product")
+            )
+        )
+        .order_by("-id")
+    )
+
+    context = {"title": "Home - Кабинет", "form": form, "orders": orders}
     return render(request, "users/profile.html", context)
 
 

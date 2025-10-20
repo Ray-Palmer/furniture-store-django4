@@ -40,6 +40,7 @@ class Order(models.Model):
         db_table = "order"
         verbose_name = "Order"
         verbose_name_plural = "Orders"
+        ordering = ("id",)
 
     def __str__(self):
         return (
@@ -63,6 +64,7 @@ class OrderItem(models.Model):
         db_table = "order_item"
         verbose_name = "Sold item"
         verbose_name_plural = "Sold items"
+        ordering = ("id",)
 
     objects = OrderitemQueryset.as_manager()
 
